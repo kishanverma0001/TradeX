@@ -1,0 +1,751 @@
+.desk {
+  --rail: 208px;
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.desk aside {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: auto;
+  scrollbar-width: thin;
+  background: var(--rail-bg);
+  padding: 0 12px 14px;
+  border-right: 1px solid var(--line);
+  z-index: 7;
+}
+aside > .row {
+  padding: 17px 6px 15px;
+  position: sticky;
+  top: 0;
+  background: var(--rail-bg);
+  z-index: 1;
+}
+aside .logo img {
+  width: 28px;
+}
+.rail-toggle {
+  color: var(--low);
+}
+.desk nav,
+.link-group {
+  display: grid;
+  gap: 2px;
+}
+.link-group small {
+  font-size: 10px;
+  font-weight: 650;
+  color: var(--low);
+  letter-spacing: 0.105em;
+  text-transform: uppercase;
+  padding: 13px 10px 5px;
+}
+.desk nav a,
+.desk nav button {
+  display: flex;
+  align-items: center;
+  padding: 7px 10px;
+  gap: 11px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  font-weight: 510;
+  border-radius: 7px;
+  min-height: 33px;
+}
+.desk nav svg {
+  stroke-width: 1.75;
+  flex-shrink: 0;
+}
+.desk nav a:hover,
+.desk nav button:hover {
+  background: var(--card);
+  color: var(--text);
+}
+.desk nav .active {
+  background: var(--accent);
+  color: var(--mint);
+  font-weight: 620;
+}
+.desk nav .signout {
+  margin-top: 5px;
+}
+@media (min-width: 1071px) {
+  .compact {
+    --rail: 65px;
+  }
+  .compact aside span,
+  .compact aside small,
+  .compact aside .logo {
+    display: none;
+  }
+  .compact aside > .row,
+  .compact nav a,
+  .compact nav button {
+    justify-content: center;
+  }
+  .compact .link-group + .link-group {
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px solid var(--line);
+  }
+  .compact .rail-toggle {
+    transform: rotate(180deg);
+  }
+}
+.workspace {
+  min-width: 0;
+}
+.workspace > header {
+  background: var(--rail-bg);
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  z-index: 5;
+}
+.mast,
+.subbar {
+  padding: 0 clamp(16px, 1.65vw, 30px);
+  flex-wrap: nowrap;
+}
+.mast {
+  height: 60px;
+}
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--panel);
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--muted);
+  width: min(33%, 385px);
+}
+.search:focus-within {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.search input {
+  min-width: 0;
+  flex: 1;
+  outline: none;
+  color: var(--text);
+  line-height: 1.45;
+}
+kbd {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font:
+    500 11px "Inter Variable",
+    sans-serif;
+  padding: 1px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--edge);
+}
+.clock {
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 530;
+  white-space: nowrap;
+  margin-left: auto;
+  padding-right: 8px;
+}
+.clock::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 100%;
+  background: currentColor;
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 9%, transparent);
+}
+.clock.paused {
+  color: var(--gold);
+}
+.header-actions {
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.cash-balance {
+  font-size: 12px;
+  border-left: 1px solid var(--line);
+  padding: 4px 16px;
+}
+.cash-balance strong {
+  font: 500 13px var(--money);
+  color: var(--text);
+  letter-spacing: -0.04em;
+  margin-left: 6px;
+}
+.header-actions > button,
+.mobile,
+.rail-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 32px;
+  color: var(--muted);
+  border-radius: 7px;
+}
+.header-actions > button:hover,
+.mobile:hover,
+.rail-toggle:hover {
+  background: var(--card);
+}
+.avatar {
+  gap: 5px;
+  margin-left: 5px;
+}
+.avatar b {
+  background: var(--accent);
+  color: var(--mint);
+  height: 31px;
+  width: 31px;
+  border-radius: 50%;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  font-weight: 640;
+}
+.count {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  background: var(--down);
+  color: var(--bg);
+  border-radius: 9px;
+  padding: 0 4px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.subbar {
+  height: 35px;
+  background: var(--panel);
+  border-top: 1px solid var(--hair);
+  color: var(--muted);
+  font-size: 11px;
+}
+.subbar b,
+.session-picker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-weight: 520;
+  white-space: nowrap;
+}
+.subbar b svg {
+  color: var(--mint);
+}
+.subbar .desktop {
+  gap: 22px;
+}
+.subbar .desktop span span {
+  font: 500 11px var(--money);
+  margin-left: 4px;
+}
+.workspace select,
+.desk option {
+  background-color: var(--panel);
+  color: var(--text);
+  max-width: 190px;
+}
+.desk select:not(.field select) {
+  font-size: 12px;
+  font-weight: 530;
+}
+.session-picker {
+  position: relative;
+  color: var(--text);
+}
+.session-picker select {
+  appearance: none;
+  padding: 4px 20px 4px 0;
+}
+.session-picker svg {
+  position: absolute;
+  right: 0;
+  pointer-events: none;
+  color: var(--muted);
+}
+.pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  min-width: min(260px, 88vw);
+  width: max-content;
+  max-width: min(90vw, 370px);
+  left: 0;
+  padding: 7px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  box-shadow: 0 16px 44px #0005;
+  display: grid;
+  z-index: 5;
+  font-size: 13px;
+}
+.pop.right {
+  left: auto;
+  right: 15px;
+  top: 53px;
+}
+.pop > * {
+  padding: 10px;
+  text-align: left;
+  border-radius: 6px;
+}
+.pop button:hover,
+.pop a:hover {
+  background: var(--card);
+}
+.workspace main {
+  padding: 18px clamp(16px, 1.65vw, 30px) 30px;
+  max-width: 1800px;
+  margin: auto;
+}
+.workspace h1 {
+  font-size: 23px;
+  font-weight: 640;
+  letter-spacing: -0.04em;
+}
+.page-title .btn {
+  padding: 8px 14px;
+  min-height: 34px;
+}
+.workspace main > section,
+.workspace main > .split,
+.workspace main > .terminal {
+  animation: reveal 0.18s ease-out;
+}
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  border-radius: var(--radius);
+  background: var(--line);
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.metrics .panel {
+  flex: 1 1 145px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 0;
+  overflow-wrap: anywhere;
+}
+.metrics strong {
+  display: block;
+  font-size: 16px;
+  letter-spacing: -0.035em;
+  margin-top: 6px;
+}
+.metrics .mono {
+  font-size: 15px;
+}
+.metrics:has(> :nth-child(12)) .panel {
+  flex-basis: calc(100% / 6 - 1px);
+}
+.metrics:has(> :nth-child(14)) .panel {
+  flex-basis: calc(100% / 7 - 1px);
+}
+.split,
+.equal,
+.terminal,
+.heat,
+.inputs {
+  display: grid;
+  gap: var(--gap);
+  align-items: start;
+  grid-template-columns: minmax(0, 1.9fr) minmax(304px, 1fr);
+}
+.equal {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.heat {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  font-size: 12px;
+  gap: 6px;
+  align-items: stretch;
+}
+.heat > div {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  background: color-mix(
+    in srgb,
+    currentColor var(--intensity, 12%),
+    transparent
+  );
+  padding: 11px;
+  border-radius: 6px;
+  font: 500 13px var(--money);
+  min-height: 60px;
+  overflow-wrap: anywhere;
+}
+.heat span {
+  font:
+    500 11.5px/1.2 "Inter Variable",
+    sans-serif;
+  color: var(--text);
+}
+.inputs {
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  align-items: end;
+}
+.inputs .field,
+.inputs select {
+  max-width: none;
+  min-width: 0;
+}
+.inputs .field input,
+.inputs select {
+  width: 100%;
+}
+.inputs .field select {
+  background: var(--field);
+}
+.desk .bottom,
+.mobile,
+.trade-mobile,
+.shade {
+  display: none;
+}
+summary {
+  cursor: pointer;
+  font-weight: 550;
+}
+progress {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+progress::-webkit-progress-bar {
+  background: var(--card);
+}
+progress::-webkit-progress-value {
+  background: var(--mint);
+}
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  font-size: 12px;
+}
+.calendar div {
+  padding: 9px;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  min-height: 56px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.calendar div:empty {
+  background: transparent;
+}
+.calendar div p {
+  font: 500 12px/1.55 var(--money);
+  margin-top: 4px;
+}
+.calendar small {
+  text-align: center;
+  font-size: 11px;
+}
+.workspace .panel.stack > .btn:only-of-type:not(.ticket .btn),
+.workspace form > .btn {
+  justify-self: start;
+}
+.workspace .panel.stack > .btn:only-of-type:not(.ticket .btn) {
+  min-width: 135px;
+}
+.workspace .panel > small,
+.workspace .panel > p {
+  line-height: 1.6;
+}
+.workspace .panel > p:not(.up, .down) {
+  color: var(--muted);
+}
+.desk .panel > .row > .control {
+  max-width: 100%;
+}
+[data-page="Notifications"] .panel > .row.between,
+[data-page="Settings"] .panel > .stack {
+  padding: 10px 0;
+  border-top: 1px solid var(--hair);
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+[data-page="Notifications"] .panel > .row.between button {
+  font-size: 12px;
+}
+[data-page="Trading Journal"] .inputs {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+[data-page="Trading Journal"] dialog .inputs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+[data-page="Risk Calculator"] .inputs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+[data-page="Strategy Backtesting"] .inputs:has(> :nth-child(8)) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+[data-page="Admin Panel"] form .field {
+  text-transform: capitalize;
+}
+[data-page="Admin Panel"] .equal section button {
+  text-align: left;
+  font-size: 13px;
+  color: var(--down);
+}
+[data-page="Help"] p {
+  max-width: 76ch;
+}
+[data-page="Help"] a {
+  font-size: 12px;
+}
+@media (max-width: 1220px) {
+  .subbar .desktop {
+    gap: 10px;
+  }
+  .metrics:has(> :nth-child(6):last-child) .panel,
+  .metrics:has(> :nth-child(12)) .panel {
+    flex-basis: calc(100% / 3 - 1px);
+  }
+  .metrics:has(> :nth-child(14)) .panel,
+  .metrics:has(> :nth-child(7):last-child) .panel {
+    flex-basis: calc(25% - 1px);
+  }
+  [data-page="Trading Journal"] .inputs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1070px) {
+  .desk {
+    display: block;
+  }
+  .desk aside,
+  .rail-toggle {
+    display: none;
+  }
+  .mobile {
+    display: inline-flex;
+  }
+  .opened aside {
+    display: block;
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 232px;
+    animation: reveal 0.16s ease-out;
+    overscroll-behavior: contain;
+  }
+  .opened .shade {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #030912ac;
+    z-index: 6;
+    backdrop-filter: blur(2px);
+  }
+  body:has(.opened) {
+    overflow: hidden;
+  }
+  .desk aside nav a,
+  .desk aside nav button {
+    min-height: 41px;
+  }
+  .cash-balance {
+    padding-inline: 10px;
+  }
+  .cash-balance strong {
+    display: block;
+    margin: 0;
+  }
+  .subbar .desktop {
+    display: none;
+  }
+}
+@media (max-width: 790px) {
+  .workspace main {
+    padding: 14px 12px 98px;
+  }
+  .desktop {
+    display: none;
+  }
+  .mast,
+  .subbar {
+    padding-inline: 12px;
+  }
+  .mast {
+    height: 54px;
+    gap: 8px;
+  }
+  .header-actions {
+    gap: 3px;
+  }
+  .avatar {
+    margin: 0;
+  }
+  .avatar svg,
+  kbd {
+    display: none;
+  }
+  .clock {
+    font-size: 11px;
+    padding-right: 0;
+    margin: auto;
+  }
+  .search {
+    width: 32px;
+    background: transparent;
+    padding: 6px;
+    border: 0;
+  }
+  .search input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    color: transparent;
+    cursor: pointer;
+  }
+  .search:not(:focus-within) input::placeholder {
+    color: transparent;
+  }
+  .search:focus-within {
+    position: absolute;
+    left: 10px;
+    width: calc(100% - 20px);
+    z-index: 6;
+    background: var(--card);
+    padding: 10px;
+  }
+  .search:focus-within input {
+    position: static;
+    width: 100%;
+    color: var(--text);
+    cursor: text;
+    font-size: 16px;
+  }
+  .workspace h1 {
+    font-size: 20px;
+  }
+  .page-title .btn {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+  .subbar {
+    font-size: 10px;
+  }
+  .session-picker select {
+    max-width: 40vw;
+    font-size: 11px;
+  }
+  .equal,
+  .split,
+  .terminal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desk .bottom {
+    display: flex;
+    justify-content: space-evenly;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--rail-bg);
+    padding: 6px 0 max(6px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    z-index: 5;
+  }
+  .bottom a span {
+    font-size: 10px;
+  }
+  .desk .bottom a {
+    padding: 6px 4px;
+    gap: 4px;
+    flex-direction: column;
+  }
+  .desk .bottom a.active {
+    background: transparent;
+  }
+  .desk .bottom svg {
+    width: 19px;
+    height: 19px;
+  }
+  .desk .metrics[class] > .panel {
+    flex-basis: calc(50% - 1px);
+  }
+  .metrics .panel {
+    padding: 12px;
+  }
+  .metrics strong,
+  .metrics .mono {
+    font-size: 14px;
+  }
+  .metrics small {
+    font-size: 11px;
+  }
+
+  .heat {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .calendar {
+    gap: 3px;
+  }
+  .calendar div {
+    padding: 5px;
+    min-height: 40px;
+    font-size: 11px;
+  }
+  .calendar div p {
+    font-size: 10px;
+  }
+  [data-page="Trading Journal"] .inputs,
+  [data-page="Risk Calculator"] .inputs,
+  [data-page="Trading Journal"] dialog .inputs,
+  [data-page="Strategy Backtesting"] .inputs:has(> :nth-child(8)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .desk .stack > .row:not(.page-title) {
+    gap: 8px;
+  }
+  .desk .field input,
+  .desk .control,
+  .desk .inputs select {
+    min-height: 41px;
+  }
+}
+@media (max-width: 370px) {
+  .bottom a span {
+    font-size: 9px;
+  }
+  .mast {
+    gap: 4px;
+  }
+  .header-actions {
+    gap: 1px;
+  }
+  .avatar b {
+    width: 26px;
+    height: 26px;
+  }
+  .clock {
+    font-size: 10px;
+  }
+  .page-title {
+    gap: 4px;
+  }
+  .page-title .btn {
+    padding-inline: 7px;
+  }
+  .workspace h1 {
+    font-size: 18px;
+  }
+}

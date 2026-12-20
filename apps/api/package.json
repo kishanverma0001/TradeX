@@ -1,0 +1,5 @@
+{
+  "name": "@tradex/api",
+  "private": true,
+  "type": "module"
+}

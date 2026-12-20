@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="application-name" content="TradeX" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <meta name="theme-color" content="#0B1016" />
+    <title>TradeX • Paper Trading</title>
+    <link rel="icon" href="/mark.svg" />
+    <style>
+      html:has(#startup) {
+        background: #0b1016;
+        color: #f1f5f9;
+      }
+      #startup {
+        margin: 18vh auto;
+        text-align: center;
+        font:
+          16px system-ui,
+          sans-serif;
+      }
+      #startup a {
+        color: #5ae2ae;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div id="startup" role="status">
+        <img src="/mark.svg" width="40" height="40" alt="" />
+        <p>Loading TradeX…</p>
+        <a href="">Reload page</a>
+      </div>
+    </div>
+    <script>
+      window.addEventListener(
+        "error",
+        (event) => {
+          const status = document.querySelector("#startup p");
+          if (
+            status &&
+            (event.target instanceof HTMLScriptElement ||
+              event instanceof ErrorEvent)
+          ) {
+            status.textContent =
+              "TradeX couldn’t start. Reload to get the latest files.";
+          }
+        },
+        true,
+      );
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

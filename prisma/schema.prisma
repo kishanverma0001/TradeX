@@ -1,0 +1,467 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  email     String   @unique
+  password  String?
+  role      String   @default("USER")
+  verified  Boolean  @default(false)
+  guest     Boolean  @default(false)
+  suspended Boolean  @default(false)
+  googleId  String?  @unique
+
+  profile       Profile?
+  sessions      Session[]
+  tokens        Token[]
+  runs          Run[]
+  watchlists    Watchlist[]
+  journals      Journal[]
+  backtests     Backtest[]
+  strategies    Strategy[]
+  notifications Notification[]
+  audits        Audit[]
+}
+
+model Profile {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String   @unique @db.Uuid
+  user      User     @relation(fields: [userId], references: [id])
+  name      String
+  theme     String   @default("dark")
+  notify    Boolean  @default(true)
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id])
+  digest    String   @unique
+  expires   DateTime
+  agent     String
+
+  @@index([userId])
+}
+
+model Token {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id])
+  digest    String   @unique
+  purpose   String
+  expires   DateTime
+
+  @@index([userId, purpose])
+}
+
+model Sector {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  name      String   @unique
+
+  stocks       Stock[]
+  marketEvents MarketEvent[]
+}
+
+model Stock {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  sectorId   String   @db.Uuid
+  sector     Sector   @relation(fields: [sectorId], references: [id])
+  symbol     String   @unique
+  name       String
+  base       BigInt
+  volatility Float
+  tick       Int      @default(5)
+  cap        String
+  active     Boolean  @default(true)
+
+  candles      Candle[]
+  marketEvents MarketEvent[]
+  watchItems   WatchItem[]
+  orders       Order[]
+  trades       Trade[]
+  holdings     Holding[]
+  backtests    Backtest[]
+  alerts       Alert[]
+}
+
+model Scenario {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  name      String   @unique
+  drift     Float
+  noise     Float
+
+  datasets   Dataset[]
+  runs       Run[]
+  challenges Challenge[]
+}
+
+model Dataset {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  scenarioId String   @db.Uuid
+  scenario   Scenario @relation(fields: [scenarioId], references: [id])
+  name       String   @unique
+  seed       Int
+  kind       String
+  complete   Boolean  @default(false)
+
+  runs      Run[]
+  candles   Candle[]
+  backtests Backtest[]
+}
+
+model Run {
+  id          String     @id @default(uuid()) @db.Uuid
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  userId      String     @db.Uuid
+  user        User       @relation(fields: [userId], references: [id])
+  scenarioId  String     @db.Uuid
+  scenario    Scenario   @relation(fields: [scenarioId], references: [id])
+  datasetId   String?    @db.Uuid
+  dataset     Dataset?   @relation(fields: [datasetId], references: [id])
+  challengeId String?    @db.Uuid
+  challenge   Challenge? @relation(fields: [challengeId], references: [id])
+  name        String
+  seed        Int
+  minute      Int        @default(-16)
+  day         Int        @default(0)
+  playing     Boolean    @default(true)
+  speed       Int        @default(1)
+  lastTick    DateTime   @default(now())
+  seq         Int        @default(0)
+  rates       Json
+
+  candles       Candle[]
+  wallet        Wallet?
+  orders        Order[]
+  trades        Trade[]
+  holdings      Holding[]
+  snapshots     Snapshot[]
+  journals      Journal[]
+  alerts        Alert[]
+  notifications Notification[]
+  outboxs       Outbox[]
+
+  @@unique([userId, challengeId])
+  @@index([playing, lastTick])
+}
+
+model Candle {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  runId     String?  @db.Uuid
+  run       Run?     @relation(fields: [runId], references: [id])
+  datasetId String?  @db.Uuid
+  dataset   Dataset? @relation(fields: [datasetId], references: [id])
+  stockId   String   @db.Uuid
+  stock     Stock    @relation(fields: [stockId], references: [id])
+  minute    Int
+  day       Int
+  time      DateTime
+  open      BigInt
+  high      BigInt
+  low       BigInt
+  close     BigInt
+  volume    Int
+
+  @@unique([runId, stockId, day, minute])
+  @@unique([datasetId, stockId, day, minute])
+  @@index([runId, day, minute])
+  @@index([datasetId, day, minute])
+}
+
+model MarketEvent {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  stockId   String?  @db.Uuid
+  stock     Stock?   @relation(fields: [stockId], references: [id])
+  sectorId  String?  @db.Uuid
+  sector    Sector?  @relation(fields: [sectorId], references: [id])
+  title     String
+  minute    Int
+  impact    Float
+}
+
+model Wallet {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  runId     String   @unique @db.Uuid
+  run       Run      @relation(fields: [runId], references: [id])
+  cash      BigInt   @default(100000000)
+  reserved  BigInt   @default(0)
+  realised  BigInt   @default(0)
+  charges   BigInt   @default(0)
+
+  ledgers Ledger[]
+}
+
+model Ledger {
+  id          String   @id @default(uuid()) @db.Uuid
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  walletId    String   @db.Uuid
+  wallet      Wallet   @relation(fields: [walletId], references: [id])
+  orderId     String?  @db.Uuid
+  order       Order?   @relation(fields: [orderId], references: [id])
+  amount      BigInt
+  balance     BigInt
+  kind        String
+  description String
+
+  @@index([walletId, createdAt])
+}
+
+model Watchlist {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id])
+  name      String
+
+  watchItems WatchItem[]
+
+  @@unique([userId, name])
+}
+
+model WatchItem {
+  id          String    @id @default(uuid()) @db.Uuid
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  watchlistId String    @db.Uuid
+  watchlist   Watchlist @relation(fields: [watchlistId], references: [id], onDelete: Cascade)
+  stockId     String    @db.Uuid
+  stock       Stock     @relation(fields: [stockId], references: [id])
+  rank        Int
+
+  @@unique([watchlistId, stockId])
+}
+
+model Order {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  runId     String   @db.Uuid
+  run       Run      @relation(fields: [runId], references: [id])
+  stockId   String   @db.Uuid
+  stock     Stock    @relation(fields: [stockId], references: [id])
+  key       String
+  side      String
+  type      String
+  product   String
+  qty       Int
+  price     BigInt?
+  status    String   @default("OPEN")
+  reserved  BigInt   @default(0)
+  reason    String?
+
+  ledgers     Ledger[]
+  orderEvents OrderEvent[]
+  trade       Trade?
+
+  @@unique([runId, key])
+  @@index([runId, status])
+  @@index([runId, createdAt])
+}
+
+model OrderEvent {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orderId   String   @db.Uuid
+  order     Order    @relation(fields: [orderId], references: [id])
+  status    String
+
+  @@index([orderId])
+}
+
+model Trade {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orderId   String   @unique @db.Uuid
+  order     Order    @relation(fields: [orderId], references: [id])
+  runId     String   @db.Uuid
+  run       Run      @relation(fields: [runId], references: [id])
+  stockId   String   @db.Uuid
+  stock     Stock    @relation(fields: [stockId], references: [id])
+  side      String
+  product   String
+  qty       Int
+  price     BigInt
+  fee       BigInt
+  breakdown Json
+  profit    BigInt
+  time      DateTime
+
+  journal Journal?
+
+  @@index([runId, time])
+  @@index([runId, createdAt])
+}
+
+model Holding {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  runId     String   @db.Uuid
+  run       Run      @relation(fields: [runId], references: [id])
+  stockId   String   @db.Uuid
+  stock     Stock    @relation(fields: [stockId], references: [id])
+  product   String
+  qty       Int      @default(0)
+  reserved  Int      @default(0)
+  cost      BigInt   @default(0)
+
+  @@unique([runId, stockId, product])
+}
+
+model Snapshot {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  runId     String   @db.Uuid
+  run       Run      @relation(fields: [runId], references: [id])
+  time      DateTime
+  equity    BigInt
+
+  @@unique([runId, time])
+}
+
+model Journal {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id])
+  runId     String   @db.Uuid
+  run       Run      @relation(fields: [runId], references: [id])
+  tradeId   String?  @unique @db.Uuid
+  trade     Trade?   @relation(fields: [tradeId], references: [id])
+  details   Json
+  image     Bytes?
+
+  @@index([userId, runId])
+}
+
+model Strategy {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id])
+  name      String
+  config    Json
+
+  @@unique([userId, name])
+}
+
+model Backtest {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id])
+  stockId   String   @db.Uuid
+  stock     Stock    @relation(fields: [stockId], references: [id])
+  datasetId String   @db.Uuid
+  dataset   Dataset  @relation(fields: [datasetId], references: [id])
+  config    Json
+  result    Json
+
+  @@index([userId, createdAt])
+}
+
+model Alert {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  runId     String   @db.Uuid
+  run       Run      @relation(fields: [runId], references: [id])
+  stockId   String?  @db.Uuid
+  stock     Stock?   @relation(fields: [stockId], references: [id])
+  type      String
+  level     BigInt
+  fired     Boolean  @default(false)
+
+  @@index([runId, fired])
+}
+
+model Notification {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id])
+  runId     String?  @db.Uuid
+  run       Run?     @relation(fields: [runId], references: [id])
+  message   String
+  read      Boolean  @default(false)
+
+  @@index([userId, createdAt])
+}
+
+model Challenge {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  scenarioId String   @db.Uuid
+  scenario   Scenario @relation(fields: [scenarioId], references: [id])
+  name       String   @unique
+  seed       Int
+  rates      Json
+  start      DateTime
+  end        DateTime
+  active     Boolean  @default(true)
+
+  runs Run[]
+}
+
+model Audit {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String?  @db.Uuid
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  details   String
+}
+
+model Outbox {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  runId     String   @db.Uuid
+  run       Run      @relation(fields: [runId], references: [id])
+  seq       Int
+  events    Json
+  sent      Boolean  @default(false)
+
+  @@unique([runId, seq])
+  @@index([sent])
+}

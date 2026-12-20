@@ -1,0 +1,5 @@
+{
+  "name": "@tradex/engine",
+  "private": true,
+  "type": "module"
+}
